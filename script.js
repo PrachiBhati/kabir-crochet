@@ -157,7 +157,7 @@ function render(items) {
 
 async function load() {
   try {
-    MANIFEST = await fetch("images/manifest.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    MANIFEST = await fetch("images/manifest.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
     const res = await fetch(SHEET_CSV_URL || "sample-menu.csv", { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
     render(toItems(parseCSV(await res.text())));
