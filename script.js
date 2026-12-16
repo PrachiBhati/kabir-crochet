@@ -53,8 +53,9 @@ function formatPrice(p) {
 // or comma-separated image paths/URLs.
 let MANIFEST = {};
 function photosFor(value) {
-  return (value || "").split(",").map(s => s.trim()).filter(Boolean)
+  const all = (value || "").split(",").map(s => s.trim()).filter(Boolean)
     .flatMap(v => MANIFEST[v] || [v]);
+  return [...new Set(all)];
 }
 
 // Full-screen viewer: arrows, keyboard, swipe, click outside to close.
