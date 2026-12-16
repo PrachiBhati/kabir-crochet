@@ -104,6 +104,8 @@ function render(items) {
   const nav = document.getElementById("categories");
   menu.textContent = "";
   nav.textContent = "";
+  const drawerCats = document.getElementById("drawerCats");
+  drawerCats.textContent = "";
 
   const groups = new Map();
   items.forEach(it => {
@@ -115,6 +117,7 @@ function render(items) {
   groups.forEach((list, cat) => {
     const id = "cat-" + cat.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     nav.append(el("a", { href: "#" + id, textContent: cat }));
+    drawerCats.append(el("a", { href: "#" + id, textContent: cat }));
     const grid = el("div", { className: "grid" });
     list.forEach(it => {
       const soldOut = /^(no|n|sold|sold out|false|0)$/i.test(it.available || "");
@@ -127,7 +130,7 @@ function render(items) {
           img.addEventListener("click", () => openLightbox(photos, i, it.item));
           strip.append(img);
         });
-        const wrap = el("div", { className: "gallery" }, strip);
+        const wrap = el("div", { className: "photos" }, strip);
         if (photos.length > 1) {
           const count = el("span", { className: "count", textContent: "1/" + photos.length });
           strip.addEventListener("scroll", () => {
@@ -135,8 +138,8 @@ function render(items) {
           }, { passive: true });
           const go = d => strip.scrollBy({ left: d * strip.clientWidth, behavior: "smooth" });
           wrap.append(count,
-            el("button", { className: "nav prev", textContent: "‹", ariaLabel: "Previous photo", onclick: () => go(-1) }),
-            el("button", { className: "nav next", textContent: "›", ariaLabel: "Next photo", onclick: () => go(1) }));
+            el("button", { className: "pnav prev", textContent: "‹", ariaLabel: "Previous photo", onclick: () => go(-1) }),
+            el("button", { className: "pnav next", textContent: "›", ariaLabel: "Next photo", onclick: () => go(1) }));
         }
         card.append(wrap);
       } else card.append(el("div", { className: "ph", textContent: "🧶" }));
@@ -165,6 +168,26 @@ async function load() {
     document.getElementById("menu").innerHTML = '<p class="status">Could not load the price list. Please try again later.</p>';
   }
 }
+
+// Side menu: stays open while browsing; on phones it closes after a tap so it doesn't cover the page.
+(function () {
+  const drawer = document.getElementById("drawer");
+  const btn = document.getElementById("menuBtn");
+  const setOpen = open => {
+    drawer.classList.toggle("open", open);
+    drawer.setAttribute("aria-hidden", String(!open));
+    btn.setAttribute("aria-expanded", String(open));
+    document.body.classList.toggle("drawer-open", open);
+    btn.textContent = open ? "×" : "☰";
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+  btn.addEventListener("click", () => setOpen(!drawer.classList.contains("open")));
+  document.getElementById("drawerClose").addEventListener("click", () => setOpen(false));
+  drawer.addEventListener("click", e => {
+    if (e.target.closest("a") && window.matchMedia("(max-width: 700px)").matches) setOpen(false);
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setOpen(false); });
+})();
 
 if (WHATSAPP_NUMBER) {
   const a = document.getElementById("whatsapp");
