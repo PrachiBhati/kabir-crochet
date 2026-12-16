@@ -30,11 +30,12 @@ em { color: var(--clay); font-style: italic; }
 
 .hero-art { position: relative; aspect-ratio: 1; max-width: 520px; width: 100%; justify-self: center; }
 .thread { position: absolute; inset: 0; width: 100%; height: 100%; }
-.blob { position: absolute; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 20px 40px rgba(80,40,20,.15); animation: float 6s ease-in-out infinite; }
-.blob svg { width: 62%; height: 62%; }
-.b1 { width: 68%; height: 68%; left: 2%; top: 8%; background: #f0d8bc; }
-.b2 { width: 48%; height: 48%; right: 0; top: 32%; background: #dbe0cc; animation-delay: -2s; }
-.b3 { width: 38%; height: 38%; left: 28%; bottom: 0; background: #edc9c1; animation-delay: -4s; }
+.blob { position: absolute; border-radius: 50%; overflow: hidden; border: 6px solid #fbf3e6; box-shadow: 0 20px 40px rgba(80,40,20,.2); animation: float 6s ease-in-out infinite; }
+.blob img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.b1 { width: 62%; height: 62%; left: 0; top: 6%; }
+.b2 { width: 46%; height: 46%; right: 0; top: 28%; animation-delay: -2s; }
+.b3 { width: 36%; height: 36%; left: 30%; bottom: 0; animation-delay: -4s; }
+.b4 { width: 30%; height: 30%; right: 12%; top: 0; animation-delay: -1s; }
 @keyframes float { 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .blob { animation: none; } html { scroll-behavior: auto; } }
 
