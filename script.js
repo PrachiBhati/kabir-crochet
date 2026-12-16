@@ -49,6 +49,14 @@ function formatPrice(p) {
   return /^[\d.,]+$/.test(p) ? CURRENCY + p : p;
 }
 
+// The Photo cell can hold a folder name from images/manifest.json (all its photos),
+// or comma-separated image paths/URLs.
+let MANIFEST = {};
+function photosFor(value) {
+  return (value || "").split(",").map(s => s.trim()).filter(Boolean)
+    .flatMap(v => MANIFEST[v] || [v]);
+}
+
 function render(items) {
   const menu = document.getElementById("menu");
   const nav = document.getElementById("categories");
@@ -69,9 +77,20 @@ function render(items) {
     list.forEach(it => {
       const soldOut = /^(no|n|sold|sold out|false|0)$/i.test(it.available || "");
       const card = el("article", { className: "card" + (soldOut ? " sold" : "") });
-      card.append(it.photo
-        ? el("img", { src: it.photo, alt: it.item, loading: "lazy" })
-        : el("div", { className: "ph", textContent: "🧶" }));
+      const photos = photosFor(it.photo);
+      if (photos.length) {
+        const strip = el("div", { className: "strip" });
+        photos.forEach(src => strip.append(el("img", { src, alt: it.item, loading: "lazy" })));
+        const wrap = el("div", { className: "gallery" }, strip);
+        if (photos.length > 1) {
+          const count = el("span", { className: "count", textContent: "1/" + photos.length });
+          strip.addEventListener("scroll", () => {
+            count.textContent = (Math.round(strip.scrollLeft / strip.clientWidth) + 1) + "/" + photos.length;
+          }, { passive: true });
+          wrap.append(count);
+        }
+        card.append(wrap);
+      } else card.append(el("div", { className: "ph", textContent: "🧶" }));
       const body = el("div", { className: "body" },
         el("h3", { textContent: it.item }),
         el("p", { textContent: it.description || "" }),
@@ -89,6 +108,7 @@ function render(items) {
 
 async function load() {
   try {
+    MANIFEST = await fetch("images/manifest.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
     const res = await fetch(SHEET_CSV_URL || "sample-menu.csv", { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
     render(toItems(parseCSV(await res.text())));
