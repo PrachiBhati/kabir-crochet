@@ -57,6 +57,47 @@ function photosFor(value) {
     .flatMap(v => MANIFEST[v] || [v]);
 }
 
+// Full-screen viewer: arrows, keyboard, swipe, click outside to close.
+let lb;
+function openLightbox(photos, start, title) {
+  let i = start;
+  if (!lb) {
+    const img = el("img", { alt: "" });
+    const cap = el("div", { className: "lb-cap" });
+    const btn = (cls, text, label) => el("button", { className: cls, textContent: text, ariaLabel: label });
+    lb = el("div", { className: "lightbox", hidden: true },
+      btn("lb-close", "×", "Close"), btn("lb-prev", "‹", "Previous"), img, btn("lb-next", "›", "Next"), cap);
+    document.body.append(lb);
+    lb.img = img; lb.cap = cap;
+  }
+  const show = () => {
+    lb.img.src = photos[i];
+    lb.cap.textContent = title + (photos.length > 1 ? "  ·  " + (i + 1) + "/" + photos.length : "");
+    lb.classList.toggle("single", photos.length < 2);
+  };
+  const step = d => { i = (i + d + photos.length) % photos.length; show(); };
+  const close = () => { lb.hidden = true; document.body.classList.remove("noscroll"); document.onkeydown = null; };
+  lb.onclick = e => {
+    if (e.target.classList.contains("lb-prev")) step(-1);
+    else if (e.target.classList.contains("lb-next")) step(1);
+    else if (e.target !== lb.img) close();
+  };
+  let x0 = null;
+  lb.ontouchstart = e => { x0 = e.touches[0].clientX; };
+  lb.ontouchend = e => {
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+  };
+  document.onkeydown = e => {
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
+  };
+  show();
+  lb.hidden = false;
+  document.body.classList.add("noscroll");
+}
+
 function render(items) {
   const menu = document.getElementById("menu");
   const nav = document.getElementById("categories");
@@ -80,14 +121,21 @@ function render(items) {
       const photos = photosFor(it.photo);
       if (photos.length) {
         const strip = el("div", { className: "strip" });
-        photos.forEach(src => strip.append(el("img", { src, alt: it.item, loading: "lazy" })));
+        photos.forEach((src, i) => {
+          const img = el("img", { src, alt: it.item, loading: "lazy", title: "Click to enlarge" });
+          img.addEventListener("click", () => openLightbox(photos, i, it.item));
+          strip.append(img);
+        });
         const wrap = el("div", { className: "gallery" }, strip);
         if (photos.length > 1) {
           const count = el("span", { className: "count", textContent: "1/" + photos.length });
           strip.addEventListener("scroll", () => {
             count.textContent = (Math.round(strip.scrollLeft / strip.clientWidth) + 1) + "/" + photos.length;
           }, { passive: true });
-          wrap.append(count);
+          const go = d => strip.scrollBy({ left: d * strip.clientWidth, behavior: "smooth" });
+          wrap.append(count,
+            el("button", { className: "nav prev", textContent: "‹", ariaLabel: "Previous photo", onclick: () => go(-1) }),
+            el("button", { className: "nav next", textContent: "›", ariaLabel: "Next photo", onclick: () => go(1) }));
         }
         card.append(wrap);
       } else card.append(el("div", { className: "ph", textContent: "🧶" }));
