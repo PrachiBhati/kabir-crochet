@@ -3,6 +3,7 @@
 // While empty, the page uses the local sample-menu.csv.
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1-8KJPEoEDWONM4dJ4J7B3I10ZW4_AOTX8pdP20Z37_4/gviz/tq?tqx=out:csv";
 // WhatsApp number with country code, digits only (e.g. "919876543210"). Leave empty to hide the button.
+const IG_DM = "https://ig.me/m/kabir_crochet";
 const WHATSAPP_NUMBER = "";
 const CURRENCY = "₹";
 // Items listed here show first, in this order; anything else follows in sheet order.
@@ -106,6 +107,15 @@ function openLightbox(photos, start, title) {
   document.body.classList.add("noscroll");
 }
 
+function toast(text) {
+  let t = document.getElementById("toast");
+  if (!t) { t = el("div", { id: "toast" }); document.body.append(t); }
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.remove("show"), 3500);
+}
+
 function render(items) {
   const menu = document.getElementById("menu");
   const nav = document.getElementById("categories");
@@ -165,6 +175,14 @@ function render(items) {
         el("span", { className: "price", textContent: formatPrice(it.price) })
       );
       if (soldOut) body.append(el("span", { className: "badge", textContent: "Sold out" }));
+      const ask = el("a", { className: "ask", href: IG_DM, target: "_blank", rel: "noopener", textContent: "Ask price on Instagram" });
+      ask.addEventListener("click", () => {
+        const link = photos.length ? new URL(photos[0], location.href).href : "";
+        const msg = "Hi! I'd like to know the price of \"" + it.item + "\"." + (link ? "\n" + link : "");
+        if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+        toast("Message copied - just paste it in the chat");
+      });
+      body.append(ask);
       card.append(body);
       grid.append(card);
     });
