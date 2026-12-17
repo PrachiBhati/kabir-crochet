@@ -121,6 +121,9 @@ function render(items) {
     .map((it, i) => ({ it, i })).sort((a, b) => rank(a.it) - rank(b.it) || a.i - b.i).map(x => x.it);
 
   const groups = new Map();
+  const catOrder = ["baby wear", "bags"];
+  const crank = it => { const i = catOrder.indexOf(norm(it.category)); return i < 0 ? catOrder.length : i; };
+  items = items.map((it, i) => ({ it, i })).sort((a, b) => crank(a.it) - crank(b.it) || a.i - b.i).map(x => x.it);
   items.forEach(it => {
     const cat = it.category || "Items";
     if (!groups.has(cat)) groups.set(cat, []);
