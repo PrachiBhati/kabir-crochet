@@ -175,7 +175,9 @@ function render(items) {
         el("span", { className: "price", textContent: formatPrice(it.price) })
       );
       if (soldOut) body.append(el("span", { className: "badge", textContent: "Sold out" }));
-      const ask = el("a", { className: "ask", href: IG_DM, target: "_blank", rel: "noopener", textContent: "Ask price on Instagram" });
+      const ask = el("a", { className: "ask", href: IG_DM, textContent: "Ask price on Instagram" });
+      const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (!mobile) { ask.target = "_blank"; ask.rel = "noopener"; }
       ask.addEventListener("click", () => {
         const link = photos.length ? new URL(photos[0], location.href).href : "";
         const msg = "Hi! I'd like to know the price of \"" + it.item + "\"." + (link ? "\n" + link : "");
