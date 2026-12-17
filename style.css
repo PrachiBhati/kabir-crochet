@@ -106,7 +106,7 @@ body { transition: padding-left .3s ease; }
 .drawer { top: 0; }
 @media (max-width: 800px) { .chips { padding-left: 3.6rem; } }
 
-.ask{display:inline-block;margin-top:.7rem;padding:.45rem .9rem;border-radius:999px;background:var(--terracotta,#c4623f);color:#fff;font-size:.85rem;text-decoration:none}
+.ask{display:inline-block;margin-top:.7rem;padding:.45rem .9rem;border-radius:999px;background:var(--clay);color:#fff;font-size:.85rem;text-decoration:none}
 .ask:hover{opacity:.9}
 #toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(150%);background:#2b2118;color:#fff;padding:.7rem 1.1rem;border-radius:999px;font-size:.9rem;transition:transform .3s;z-index:200}
 #toast.show{transform:translateX(-50%)}
