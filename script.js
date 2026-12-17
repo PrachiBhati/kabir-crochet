@@ -5,6 +5,13 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1-8KJPEoEDWONM4dJ4
 // WhatsApp number with country code, digits only (e.g. "919876543210"). Leave empty to hide the button.
 const WHATSAPP_NUMBER = "";
 const CURRENCY = "₹";
+// Items listed here show first, in this order; anything else follows in sheet order.
+const ITEM_ORDER = [
+  "Sweetheart", "Tulip Sling", "Rose Romance", "Retro Granny Sling", "Midnight Bloom",
+  "Sunflower Carry", "Sunshine Handmade", "Royal Rose Pearl", "Blue Art Bag", "Floral Tote", "Lavender Daisy",
+];
+// Items listed here are never shown on the page.
+const HIDDEN_ITEMS = ["Valentine Heart"];
 // --------------------------------
 
 function parseCSV(text) {
@@ -106,6 +113,12 @@ function render(items) {
   nav.textContent = "";
   const drawerCats = document.getElementById("drawerCats");
   drawerCats.textContent = "";
+
+  const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const rank = it => { const i = ITEM_ORDER.findIndex(n => norm(n) === norm(it.item)); return i < 0 ? ITEM_ORDER.length : i; };
+  const hidden = HIDDEN_ITEMS.map(norm);
+  items = items.filter(it => !hidden.includes(norm(it.item)))
+    .map((it, i) => ({ it, i })).sort((a, b) => rank(a.it) - rank(b.it) || a.i - b.i).map(x => x.it);
 
   const groups = new Map();
   items.forEach(it => {
