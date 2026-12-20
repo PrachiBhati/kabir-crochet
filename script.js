@@ -11,6 +11,7 @@ const ITEM_ORDER = [
   "Sweetheart", "Tulip Sling", "Rose Romance", "Retro Granny Sling", "Midnight Bloom",
   "Sunflower Carry", "Sunshine Handmade", "Royal Rose Pearl", "Blue Art Bag", "Floral Tote", "Lavender Daisy",
 ];
+const ITEM_RENAMES = { "Four Styles": "Snowflake Muffler" };
 // Items listed here are never shown on the page.
 const HIDDEN_ITEMS = ["Valentine Heart"];
 // --------------------------------
@@ -127,7 +128,8 @@ function render(items) {
   const norm = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const rank = it => { const i = ITEM_ORDER.findIndex(n => norm(n) === norm(it.item)); return i < 0 ? ITEM_ORDER.length : i; };
   const hidden = HIDDEN_ITEMS.map(norm);
-  items = items.filter(it => !hidden.includes(norm(it.item)))
+  items = items.map(it => ({ ...it, item: ITEM_RENAMES[it.item] || it.item }))
+    .filter(it => !hidden.includes(norm(it.item)))
     .map((it, i) => ({ it, i })).sort((a, b) => rank(a.it) - rank(b.it) || a.i - b.i).map(x => x.it);
 
   const groups = new Map();
