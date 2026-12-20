@@ -1,11 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="30" fill="#c4623d"/>
-  <circle cx="32" cy="32" r="21" fill="#f3e6d3"/>
-  <g fill="none" stroke="#c4623d" stroke-width="3" stroke-linecap="round">
-    <path d="M14 28c10 6 26 6 36 0"/>
-    <path d="M13 36c10 7 28 7 38 0"/>
-    <path d="M20 17c-2 10 2 22 12 30"/>
-    <path d="M40 15c4 10 2 22-8 32"/>
+  <defs>
+    <clipPath id="ball">
+      <circle cx="29" cy="30" r="22"/>
+    </clipPath>
+  </defs>
+  <circle cx="29" cy="30" r="22" fill="#c4623d"/>
+  <g clip-path="url(#ball)" fill="none" stroke="#f3e6d3" stroke-linecap="round" stroke-width="4">
+    <path d="M5 22c13 11 35 15 49 1"/>
+    <path d="M5 34c12-12 34-17 49-7"/>
+    <path d="M10 47c12-12 24-29 37-36"/>
+    <path d="M18 53c7-17 14-32 25-43"/>
   </g>
-  <path d="M46 46c6 2 8 6 6 10" fill="none" stroke="#e0a93b" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M43 46c5 1 11 5 10 10-1 4-6 4-9 1" fill="none" stroke="#e0a93b" stroke-linecap="round" stroke-width="4"/>
 </svg>
