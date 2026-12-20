@@ -6,6 +6,8 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1-8KJPEoEDWONM4dJ4
 const IG_DM = "https://ig.me/m/kabir_crochet";
 const WHATSAPP_NUMBER = "";
 const CURRENCY = "₹";
+const GA_MEASUREMENT_ID = "G-4KGCFRNVMV";
+const ANALYTICS_CONSENT_KEY = "kabirCrochetAnalyticsConsent";
 // Items listed here show first, in this order; anything else follows in sheet order.
 const ITEM_ORDER = [
   "Sweetheart", "Tulip Sling", "Rose Romance", "Retro Granny Sling", "Midnight Bloom",
@@ -117,6 +119,49 @@ function toast(text) {
   toast.h = setTimeout(() => t.classList.remove("show"), 3500);
 }
 
+function startAnalytics() {
+  if (typeof window.gtag === "function") return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", GA_MEASUREMENT_ID);
+  const tag = el("script", {
+    async: true,
+    src: "https://www.googletagmanager.com/gtag/js?id=" + GA_MEASUREMENT_ID
+  });
+  document.head.append(tag);
+}
+
+function setupAnalyticsConsent() {
+  const banner = document.getElementById("analyticsConsent");
+  const save = choice => {
+    try {
+      localStorage.setItem(ANALYTICS_CONSENT_KEY, choice);
+    } catch (err) {
+      console.error("Could not save the analytics preference.", err);
+      toast("Your choice applies for this visit, but may be asked again next time.");
+    }
+    banner.hidden = true;
+    if (choice === "accepted") startAnalytics();
+  };
+
+  let choice = null;
+  try {
+    choice = localStorage.getItem(ANALYTICS_CONSENT_KEY);
+  } catch (err) {
+    console.error("Could not read the analytics preference.", err);
+  }
+
+  if (choice === "accepted") startAnalytics();
+  else if (choice !== "rejected") banner.hidden = false;
+
+  document.getElementById("acceptAnalytics").addEventListener("click", () => save("accepted"));
+  document.getElementById("rejectAnalytics").addEventListener("click", () => save("rejected"));
+  document.getElementById("analyticsPreferences").addEventListener("click", () => {
+    banner.hidden = false;
+  });
+}
+
 function render(items) {
   const menu = document.getElementById("menu");
   const nav = document.getElementById("categories");
@@ -181,6 +226,13 @@ function render(items) {
       const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       if (!mobile) { ask.target = "_blank"; ask.rel = "noopener"; }
       ask.addEventListener("click", () => {
+        if (typeof window.gtag === "function") {
+          window.gtag("event", "ask_price_click", {
+            item_name: it.item,
+            item_category: cat,
+            transport_type: "beacon"
+          });
+        }
         const link = photos.length ? new URL(photos[0], location.href).href : "";
         const msg = "Hi! I'd like to know the price of \"" + it.item + "\"." + (link ? "\n" + link : "");
         if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
@@ -232,4 +284,5 @@ if (WHATSAPP_NUMBER) {
   a.href = "https://wa.me/" + WHATSAPP_NUMBER;
   a.hidden = false;
 }
+setupAnalyticsConsent();
 load();

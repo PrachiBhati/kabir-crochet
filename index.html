@@ -71,8 +71,18 @@
     </div>
   </section>
 
-  <footer>© kabir_crochet · Prices may change · Custom orders welcome 🧶</footer>
+  <footer>
+    © kabir_crochet · Prices may change · Custom orders welcome 🧶
+    <button class="analytics-preferences" id="analyticsPreferences" type="button">Analytics preferences</button>
+  </footer>
 
-  <script src="script.js"></script>
+  <aside class="analytics-consent" id="analyticsConsent" role="region" aria-label="Analytics preferences" hidden>
+    <p>We use Google Analytics to measure visits, time on site and outgoing link clicks. Choose whether to allow analytics.</p>
+    <div>
+      <button class="consent-accept" id="acceptAnalytics" type="button">Accept analytics</button>
+      <button class="consent-reject" id="rejectAnalytics" type="button">No thanks</button>
+    </div>
+  </aside>
+  <script src="script.js?v=analytics-consent-1"></script>
 </body>
 </html>
